@@ -6,7 +6,7 @@ context("Library: El Nino")
 test_that("CircularStatisticsDescriptives (analysis 1) results match", {
 
   # Run the R syntax of analysis 1 of the JASP example file on the data of the file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "El Nino.jasp")
+  jaspFile <- jaspTools::examplePath("El Nino.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspCircular::CircularStatisticsDescriptives(
           data = NULL,
@@ -31,19 +31,16 @@ test_that("CircularStatisticsDescriptives (analysis 1) results match", {
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]
   jaspTools::expect_equal_plots(testPlot, "analysis-1_figure-3_september")
 
-  table <- results[["results"]][["circularDescriptivesTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("July", 256.660861072305, 0, 20, 0.449062608233807, "WindDirection",
-     "August", 297.764156553961, 0, 20, 1.70812446425806, "WindDirection",
-     "September", 146.636758210424, 0, 20, 0.928423790991417, "WindDirection"
-    ))
+  snapshotTableNode <- results[["results"]][["circularDescriptivesTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "analysis-1-circular-descriptives")
 
 })
 
 test_that("CircularStatisticsMultipleSampleTests (analysis 2) results match", {
 
   # Run the R syntax of analysis 2 of the JASP example file on the data of the file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "El Nino.jasp")
+  jaspFile <- jaspTools::examplePath("El Nino.jasp", source = "library")
   set.seed(1)
   results <- jaspTools::runAnalysisSyntax(jaspFile = jaspFile, jaspCircular::CircularStatisticsMultipleSampleTests(
           data = NULL,
@@ -52,10 +49,9 @@ test_that("CircularStatisticsMultipleSampleTests (analysis 2) results match", {
           fixedFactors = ~ Month,
           period = "custom"))
 
-  table <- results[["results"]][["oneWayAnovaTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(4, "Month", 4.78970330421412e-08, "Watson-Wheeler", 39.7873158803935
-    ))
+  snapshotTableNode <- results[["results"]][["oneWayAnovaTable"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "analysis-2-one-way-anova")
 
 })
 
